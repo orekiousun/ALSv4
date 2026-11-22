@@ -124,8 +124,8 @@ void UALSBaseAnimInstance::UpdateCharacterInfo()
 	CharacterInterface->GetEssentialValues(Velocity, Acceleration, MovementInput, bIsMoving, bHasMovementInput, Speed,
 	                                       MovementInputAmount, AimingRotation, AimYawRate);
 	EMovementMode PawnMovementMode;
-	CharacterInterface->GetCurrentStates(PawnMovementMode, MovementState, PrevMovementState, MovementAction,
-	                                     RotationMode, Gait, Stance, ViewMode);
+	CharacterInterface->GetCurrentStates(PawnMovementMode, MovementState, MovementAction, RotationMode, Gait, Stance,
+	                                     ViewMode);
 }
 
 void UALSBaseAnimInstance::UpdateAimingValues()

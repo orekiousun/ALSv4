@@ -45,15 +45,14 @@ public:
 	                                float& OutMovementInputAmount, FRotator& OutAimingRotation,
 	                                float& OutAimYawRate) override;
 	virtual void GetCurrentStates(EMovementMode& OutPawnMovementMode, EALSMovementState& OutMovementState,
-	                              EALSMovementState& OutPrevMovementState, EALSMovementAction& OutMovementAction,
-	                              EALSRotationMode& OutRotationMode, EALSGait& OutGait, EALSStance& OutStance,
-	                              EALSViewMode& OutViewMode) override;
+	                              EALSMovementAction& OutMovementAction, EALSRotationMode& OutRotationMode,
+	                              EALSGait& OutGait, EALSStance& OutStance, EALSViewMode& OutViewMode) override;
 
 protected:
 	void OnBeginPlay();
 
 	// Tick相关
-	void SetEssentialValues();
+	void SetEssentialValues(float DeltaTime);
 	// 计算并更新步态，根据步态调用UpdateDynamicMovementSettings
 	void UpdateCharacterMovement();
 	// 更新CharacterMovementComponent速度、加速度等参数
@@ -113,7 +112,6 @@ protected:
 	float GetMappedSpeed() const;
 	bool CanUpdateMovingRotation() const;
 	float CalcGroundedRotationRate() const;
-	// 输入胶囊体脚部位置，计算胶囊体中心位置
 	EDrawDebugTrace::Type GetTraceDebugType(EDrawDebugTrace::Type TraceType) const;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Config)
@@ -129,22 +127,14 @@ protected:
 	TObjectPtr<UALSBaseAnimInstance> MainAnimInstance;
 
 	EALSMovementState MovementState;
-	EALSMovementState PrevMovementState;
 	EALSMovementAction MovementAction;
-	EALSMovementAction PrevMovementAction;
 	EALSRotationMode RotationMode;
-	EALSRotationMode PrevRotationMode;
 	EALSRotationMode DesiredRotationMode = EALSRotationMode::LookingDirection;
 	EALSGait Gait;
-	EALSGait AllowedGait;
-	EALSGait ActualGait;
-	EALSGait PrevGait;
 	EALSGait DesiredGait = EALSGait::Walking;
 	EALSStance Stance;
-	EALSStance PrevStance;
 	EALSStance DesiredStance = EALSStance::Standing;
 	EALSViewMode ViewMode = EALSViewMode::ThirdPerson;
-	EALSViewMode PrevViewMode;
 
 	FVector Acceleration;
 	FVector PrevVelocity;
@@ -168,7 +158,7 @@ protected:
 	bool bBreakFall;
 	FTimerHandle BreakFallTimerHandle;
 	FTimerHandle BrakingFrictionFactorTimerHandle;
-	
+
 	// Camera
 	FTransform SmoothedPivotTarget;
 };

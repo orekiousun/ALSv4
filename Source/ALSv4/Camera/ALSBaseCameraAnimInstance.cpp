@@ -18,8 +18,7 @@ void UALSBaseCameraAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 	if (IALSCharacterInterface* CharacterInterface = Cast<IALSCharacterInterface>(ControlledPawn))
 	{
 		EMovementMode MovementMode;
-		EALSMovementState PrevMomentumState;
-		CharacterInterface->GetCurrentStates(MovementMode, MovementState, PrevMomentumState, MovementAction,
-		                                     RotationMode, Gait, Stance, ViewMode);
+		CharacterInterface->GetCurrentStates(MovementMode, MovementState, MovementAction, RotationMode, Gait, Stance,
+		                                     ViewMode);
 	}
 }

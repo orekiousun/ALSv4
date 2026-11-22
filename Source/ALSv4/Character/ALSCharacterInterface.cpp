@@ -4,7 +4,6 @@
 #include "ALSCharacterInterface.h"
 
 void IALSCharacterInterface::GetCurrentStates(EMovementMode& OutPawnMovementMode, EALSMovementState& OutMovementState,
-                                              EALSMovementState& OutPrevMovementState,
                                               EALSMovementAction& OutMovementAction, EALSRotationMode& OutRotationMode,
                                               EALSGait& OutGait, EALSStance& OutStance, EALSViewMode& OutViewMode)
 {

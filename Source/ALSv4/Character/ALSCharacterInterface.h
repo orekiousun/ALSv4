@@ -23,7 +23,6 @@ class ALSV4_API IALSCharacterInterface
 public:
 	virtual void GetCurrentStates(OUT EMovementMode& OutPawnMovementMode,
 	                              OUT EALSMovementState& OutMovementState,
-	                              OUT EALSMovementState& OutPrevMovementState,
 	                              OUT EALSMovementAction& OutMovementAction,
 	                              OUT EALSRotationMode& OutRotationMode,
 	                              OUT EALSGait& OutGait,

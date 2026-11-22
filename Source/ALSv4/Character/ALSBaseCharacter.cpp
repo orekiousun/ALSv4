@@ -40,7 +40,7 @@ void AALSBaseCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AALSBaseCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	SetEssentialValues();
+	SetEssentialValues(DeltaTime);
 	switch (MovementState)
 	{
 	case EALSMovementState::Grounded:
@@ -331,16 +331,15 @@ void AALSBaseCharacter::GetEssentialValues(FVector& OutVelocity, FVector& OutAcc
 }
 
 void AALSBaseCharacter::GetCurrentStates(EMovementMode& OutPawnMovementMode, EALSMovementState& OutMovementState,
-                                         EALSMovementState& OutPrevMovementState, EALSMovementAction& OutMovementAction,
+                                         EALSMovementAction& OutMovementAction,
                                          EALSRotationMode& OutRotationMode,
                                          EALSGait& OutGait, EALSStance& OutStance, EALSViewMode& OutViewMode)
 {
-	IALSCharacterInterface::GetCurrentStates(OutPawnMovementMode, OutMovementState, OutPrevMovementState,
+	IALSCharacterInterface::GetCurrentStates(OutPawnMovementMode, OutMovementState,
 	                                         OutMovementAction, OutRotationMode, OutGait,
 	                                         OutStance, OutViewMode);
 	if (GetCharacterMovement()) OutPawnMovementMode = GetCharacterMovement()->MovementMode;
 	OutMovementState = MovementState;
-	OutPrevMovementState = PrevMovementState;
 	OutMovementAction = MovementAction;
 	OutRotationMode = RotationMode;
 	OutGait = Gait;
@@ -378,12 +377,11 @@ void AALSBaseCharacter::OnBeginPlay()
 	LastMovementInputRotation = ActorRotation;
 }
 
-void AALSBaseCharacter::SetEssentialValues()
+void AALSBaseCharacter::SetEssentialValues(float DeltaTime)
 {
-	// 1.设置加速度
+	// 1.计算加速度
 	FVector Velocity = GetVelocity();
-	float DeltaSeconds = UGameplayStatics::GetWorldDeltaSeconds(this);
-	Acceleration = (Velocity - PrevVelocity) / DeltaSeconds;
+	Acceleration = (Velocity - PrevVelocity) / DeltaTime;
 
 	// 2.计算Speed，bIsMoving，LastVelocityRotation
 	FVector HorizontalVelocity(Velocity.X, Velocity.Y, 0.f);
@@ -407,7 +405,7 @@ void AALSBaseCharacter::SetEssentialValues()
 	}
 
 	// 4.计算AimYawRate（用当前的Yaw和上一帧Yaw的差值除以时间，相当于计算Yaw变化的速度）
-	AimYawRate = UKismetMathLibrary::Abs((GetControlRotation().Yaw - PreviousAimYaw) / DeltaSeconds);
+	AimYawRate = UKismetMathLibrary::Abs((GetControlRotation().Yaw - PreviousAimYaw) / DeltaTime);
 }
 
 void AALSBaseCharacter::CacheValues()
@@ -422,8 +420,8 @@ void AALSBaseCharacter::DrawDebugShapes()
 
 void AALSBaseCharacter::UpdateCharacterMovement()
 {
-	AllowedGait = GetAllowedGait();
-	ActualGait = GetActualGait(AllowedGait);
+	EALSGait AllowedGait = GetAllowedGait();
+	EALSGait ActualGait = GetActualGait(AllowedGait);
 	if (ActualGait != Gait)
 	{
 		SetGait(ActualGait);
@@ -521,12 +519,6 @@ void AALSBaseCharacter::UpdateGroundedRotation()
 			}
 		}
 		break;
-	case EALSMovementAction::Rolling:
-		if (bHasMovementInput)
-		{
-			SmoothCharacterRotation(FRotator(0.f, LastMovementInputRotation.Yaw, 0.f), 0.f, 2.f);
-		}
-		break;
 	}
 }
 
@@ -576,7 +568,6 @@ void AALSBaseCharacter::RagdollUpdate()
 
 void AALSBaseCharacter::OnMovementStateChanged(EALSMovementState NewMovementState)
 {
-	PrevMovementState = MovementState;
 	MovementState = NewMovementState;
 	switch (MovementState)
 	{
@@ -602,7 +593,7 @@ void AALSBaseCharacter::OnMovementStateChanged(EALSMovementState NewMovementStat
 
 void AALSBaseCharacter::OnMovementActionChanged(EALSMovementAction NewMovementAction)
 {
-	PrevMovementAction = MovementAction;
+	EALSMovementAction PrevMovementAction = MovementAction;
 	MovementAction = NewMovementAction;
 	if (MovementAction == EALSMovementAction::Rolling)
 	{
@@ -625,7 +616,6 @@ void AALSBaseCharacter::OnMovementActionChanged(EALSMovementAction NewMovementAc
 
 void AALSBaseCharacter::OnRotationModeChanged(EALSRotationMode NewRotationMode)
 {
-	PrevRotationMode = RotationMode;
 	RotationMode = NewRotationMode;
 	// 第一人称不能用VelocityDirection，需要将第一人称修正为第三人称
 	if (ViewMode == EALSViewMode::FirstPerson && RotationMode == EALSRotationMode::VelocityDirection)
@@ -636,19 +626,16 @@ void AALSBaseCharacter::OnRotationModeChanged(EALSRotationMode NewRotationMode)
 
 void AALSBaseCharacter::OnGaitChanged(EALSGait NewGait)
 {
-	PrevGait = Gait;
 	Gait = NewGait;
 }
 
 void AALSBaseCharacter::OnStanceChanged(EALSStance NewStance)
 {
-	PrevStance = Stance;
 	Stance = NewStance;
 }
 
 void AALSBaseCharacter::OnViewModeChanged(EALSViewMode NewViewMode)
 {
-	PrevViewMode = ViewMode;
 	ViewMode = NewViewMode;
 	switch (ViewMode)
 	{

@@ -158,7 +158,6 @@ protected:
 	float AimYawRate;
 	UPROPERTY(BlueprintReadOnly)
 	EALSMovementState MovementState;
-	EALSMovementState PrevMovementState;
 	UPROPERTY(BlueprintReadOnly)
 	EALSMovementAction MovementAction;
 	UPROPERTY(BlueprintReadOnly)

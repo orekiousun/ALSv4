@@ -11,6 +11,8 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "ALSBaseCharacter.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDynamicMulticastSimpleDelegate);
+
 class UALSBaseAnimInstance;
 
 UCLASS()
@@ -47,6 +49,8 @@ public:
 	virtual void GetCurrentStates(EMovementMode& OutPawnMovementMode, EALSMovementState& OutMovementState,
 	                              EALSMovementAction& OutMovementAction, EALSRotationMode& OutRotationMode,
 	                              EALSGait& OutGait, EALSStance& OutStance, EALSViewMode& OutViewMode) override;
+
+	FDynamicMulticastSimpleDelegate OnJumped;
 
 protected:
 	void OnBeginPlay();

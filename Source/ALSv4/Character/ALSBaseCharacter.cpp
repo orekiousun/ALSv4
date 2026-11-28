@@ -138,10 +138,7 @@ void AALSBaseCharacter::OnJumped_Implementation()
 {
 	Super::OnJumped_Implementation();
 	InAirRotation = Speed > 100.f ? LastVelocityRotation : GetActorRotation();
-	if (MainAnimInstance)
-	{
-		MainAnimInstance->OnJumped();
-	}
+	OnJumped.Broadcast();
 }
 
 void AALSBaseCharacter::Landed(const FHitResult& Hit)

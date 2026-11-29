@@ -6,9 +6,18 @@
 #include "ALSBaseSubAnimInstance.h"
 #include "ALSBaseAimOffsetSubAnimInstance.generated.h"
 
-/**
- * 
- */
+USTRUCT(BlueprintType)
+struct FALSAimOffsetAnims
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TObjectPtr<UAnimSequence> Look_F_Sweep;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TObjectPtr<UBlendSpace> Look;
+};
+
 UCLASS()
 class ALSV4_API UALSBaseAimOffsetSubAnimInstance : public UALSBaseSubAnimInstance
 {
@@ -21,6 +30,8 @@ protected:
 	virtual void UpdateLayerValue() override;
 	void UpdateAimOffsetValues();
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Config|Anim")
+	FALSAimOffsetAnims AimOffsetAnims;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Config|InterpSpeed")
 	float SmoothedAimingRotationInterpSpeed = 10.f;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Config|InterpSpeed")

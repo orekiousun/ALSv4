@@ -8,9 +8,110 @@
 
 struct FAnimNodeReference;
 struct FAnimUpdateContext;
-/**
- * 
- */
+
+USTRUCT(BlueprintType)
+struct FALSGroundMotionAnims
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Pose;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Rotate_L90;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Rotate_R90;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Walk_F;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Walk_B;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Walk_LF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Walk_LB;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Walk_RF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Walk_RB;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UBlendSpace> N_WalkRun_F;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UBlendSpace> N_WalkRun_B;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UBlendSpace> N_WalkRun_LF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UBlendSpace> N_WalkRun_LB;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UBlendSpace> N_WalkRun_RF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UBlendSpace> N_WalkRun_RB;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Sprint_F;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_Sprint_F_Impulse;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UBlendSpace> N_Lean;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_LocoDetail_Accel_F;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_LocoDetail_Accel_B;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_LocoDetail_Accel_L;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="N")
+	TObjectPtr<UAnimSequence> N_LocoDetail_Accel_R;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CLF")
+	TObjectPtr<UAnimSequence> CLF_Pose;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CLF")
+	TObjectPtr<UAnimSequence> CLF_Rotate_L90;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CLF")
+	TObjectPtr<UAnimSequence> CLF_Rotate_R90;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CLF")
+	TObjectPtr<UAnimSequence> CLF_Walk_Pose;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CLF")
+	TObjectPtr<UAnimSequence> CLF_Walk_F;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CLF")
+	TObjectPtr<UAnimSequence> CLF_Walk_B;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CLF")
+	TObjectPtr<UAnimSequence> CLF_Walk_LF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CLF")
+	TObjectPtr<UAnimSequence> CLF_Walk_LB;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CLF")
+	TObjectPtr<UAnimSequence> CLF_Walk_RF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="CLF")
+	TObjectPtr<UAnimSequence> CLF_Walk_RB;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Transition")
+	TObjectPtr<UAnimSequence> N_To_CLF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Transition")
+	TObjectPtr<UAnimSequence> CLF_To_N;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UAnimSequence> N_JumpWalk_LF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UAnimSequence> N_JumpWalk_RF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UAnimSequence> N_JumpRun_LF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UAnimSequence> N_JumpRun_RF;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UBlendSpace> N_Lean_Falling;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UAnimSequence> N_Land_Light;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UAnimSequence> N_Land_Heavy;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UAnimSequence> N_Land_Light_Additive;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UAnimSequence> N_Land_Heavy_Additive;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UAnimSequence> N_FallLoop;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Jump")
+	TObjectPtr<UAnimSequence> N_FallLoop_Fast;
+};
+
 UCLASS()
 class ALSV4_API UALSBaseGroundMotionSubAnimInstance : public UALSBaseSubAnimInstance
 {
@@ -77,6 +178,8 @@ protected:
 	void AnimNotify_Pivot();
 
 	// Config
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Config|Anim")
+	FALSGroundMotionAnims GroundMotionAnims;
 	// InterpSpeed
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Config|InterpSpeed")
 	float VelocityBlendInterpSpeed = 12.f;

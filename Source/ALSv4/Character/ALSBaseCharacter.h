@@ -3,10 +3,12 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "AbilitySystemInterface.h"
 #include "ALSCharacterInterface.h"
 #include "ALSv4/ALSTypes.h"
 #include "InputActionValue.h"
 #include "InputMappingContext.h"
+#include "ALSv4/AbilitySystem/ALSAbilitySystemTypes.h"
 #include "GameFramework/Character.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "ALSBaseCharacter.generated.h"
@@ -16,7 +18,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDynamicMulticastSimpleDelegate);
 class UALSBaseAnimInstance;
 
 UCLASS()
-class ALSV4_API AALSBaseCharacter : public ACharacter, public IALSCharacterInterface
+class ALSV4_API AALSBaseCharacter : public ACharacter, public IALSCharacterInterface, public IAbilitySystemInterface
 {
 	GENERATED_BODY()
 
@@ -24,9 +26,27 @@ public:
 	AALSBaseCharacter();
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void PossessedBy(AController* NewController) override;
+	virtual void OnRep_Controller() override;
+	virtual void Tick(float DeltaTime) override;
 
 public:
-	virtual void Tick(float DeltaTime) override;
+	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
+	UPROPERTY(BlueprintReadOnly)
+	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
+
+protected:
+	void InitAbilitySystemComponent();
+	void BindAbilityInput(UEnhancedInputComponent* EnhancedInputComponent);
+	void OnAbilityInputPressed(const FInputActionValue& InputActionValue, int32 InputId);
+	void OnAbilityInputReleased(const FInputActionValue& InputActionValue, int32 InputId);
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = Ability)
+	FALSAbilityConfig AbilityConfig;
+
+	bool bAbilitiesGranted = false;
+
+public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual void OnMovementModeChanged(EMovementMode PrevMovementMode, uint8 PreviousCustomMode = 0) override;
 	virtual void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;

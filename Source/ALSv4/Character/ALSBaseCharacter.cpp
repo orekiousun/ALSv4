@@ -7,6 +7,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "ALSv4/ALSBlueprintFunctionLibrary.h"
+#include "ALSv4/AbilitySystem/ALSBaseAbilitySystemComponent.h"
 #include "ALSv4/Anim/ALSBaseAnimInstance.h"
 #include "ALSv4/Camera/ALSBasePlayerCameraManager.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -18,6 +19,9 @@ class UEnhancedInputLocalPlayerSubsystem;
 AALSBaseCharacter::AALSBaseCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	AbilitySystemComponent = CreateDefaultSubobject<UALSBaseAbilitySystemComponent>("AbilitySystemComponent");
+	AbilitySystemComponent->SetIsReplicated(true);
+	AbilitySystemComponent->SetReplicationMode(EGameplayEffectReplicationMode::Mixed);
 }
 
 void AALSBaseCharacter::BeginPlay()
@@ -35,6 +39,20 @@ void AALSBaseCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		TimerManager.ClearTimer(BreakFallTimerHandle);
 		TimerManager.ClearTimer(BrakingFrictionFactorTimerHandle);
 	}
+}
+
+void AALSBaseCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	// 服务器初始化ASC入欧
+	InitAbilitySystemComponent();
+}
+
+void AALSBaseCharacter::OnRep_Controller()
+{
+	Super::OnRep_Controller();
+	// 客户端初始化ASC入口
+	InitAbilitySystemComponent();
 }
 
 void AALSBaseCharacter::Tick(float DeltaTime)
@@ -56,6 +74,74 @@ void AALSBaseCharacter::Tick(float DeltaTime)
 	}
 	CacheValues();
 	DrawDebugShapes();
+}
+
+UAbilitySystemComponent* AALSBaseCharacter::GetAbilitySystemComponent() const
+{
+	return AbilitySystemComponent;
+}
+
+void AALSBaseCharacter::InitAbilitySystemComponent()
+{
+	if (!AbilitySystemComponent)
+	{
+		return;
+	}
+
+	AbilitySystemComponent->InitAbilityActorInfo(this, this);
+	if (HasAuthority() && !bAbilitiesGranted)
+	{
+		for (int i = 0; i < AbilityConfig.AbilityInputBindings.Num(); ++i)
+		{
+			const FALSAbilityInputBinding& AbilityInputBinding = AbilityConfig.AbilityInputBindings[i];
+			if (AbilityInputBinding.AbilityClass)
+			{
+				FGameplayAbilitySpec Spec = FGameplayAbilitySpec(AbilityInputBinding.AbilityClass, 1, i);
+				AbilitySystemComponent->GiveAbility(Spec);
+			}
+		}
+		bAbilitiesGranted = true;
+	}
+}
+
+void AALSBaseCharacter::BindAbilityInput(UEnhancedInputComponent* EnhancedInputComponent)
+{
+	for (int32 i = 0; i < AbilityConfig.AbilityInputBindings.Num(); ++i)
+	{
+		const FALSAbilityInputBinding& AbilityInputBinding = AbilityConfig.AbilityInputBindings[i];
+		if (!AbilityInputBinding.InputAction)
+		{
+			continue;
+		}
+
+		// 按下激活，松开释放；不要用 Triggered，它按住时每帧都会触发
+		EnhancedInputComponent->BindAction(AbilityInputBinding.InputAction, ETriggerEvent::Started, this,
+		                                   &AALSBaseCharacter::OnAbilityInputPressed, i);
+		EnhancedInputComponent->BindAction(AbilityInputBinding.InputAction, ETriggerEvent::Completed, this,
+		                                   &AALSBaseCharacter::OnAbilityInputReleased, i);
+	}
+}
+
+void AALSBaseCharacter::OnAbilityInputPressed(const FInputActionValue& InputActionValue, int32 InputId)
+{
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+	if (!ASC || ASC->GetAvatarActor() == nullptr) // 客户端还没 Init 时直接丢掉
+	{
+		return;
+	}
+
+	ASC->AbilityLocalInputPressed(InputId);
+}
+
+void AALSBaseCharacter::OnAbilityInputReleased(const FInputActionValue& InputActionValue, int32 InputId)
+{
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponent();
+	if (!ASC || ASC->GetAvatarActor() == nullptr)
+	{
+		return;
+	}
+
+	ASC->AbilityLocalInputReleased(InputId);
 }
 
 void AALSBaseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -103,6 +189,7 @@ void AALSBaseCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 		                                   &AALSBaseCharacter::OnCameraTriggered);
 		EnhancedInputComponent->BindAction(InputActions.RagdollAction, ETriggerEvent::Triggered, this,
 		                                   &AALSBaseCharacter::OnRagdollTriggered);
+		BindAbilityInput(EnhancedInputComponent);
 	}
 }
 
@@ -178,7 +265,8 @@ void AALSBaseCharacter::CalcCamera(float DeltaTime, struct FMinimalViewInfo& Out
 		return;
 	}
 
-	AALSBasePlayerCameraManager* PlayerCameraManager = Cast<AALSBasePlayerCameraManager>(PlayerController->PlayerCameraManager);
+	AALSBasePlayerCameraManager* PlayerCameraManager = Cast<AALSBasePlayerCameraManager>(
+		PlayerController->PlayerCameraManager);
 	if (!PlayerCameraManager)
 	{
 		return;
@@ -190,7 +278,8 @@ void AALSBaseCharacter::CalcCamera(float DeltaTime, struct FMinimalViewInfo& Out
 	FRotator CameraRotation = PlayerCameraManager->GetCameraRotation();
 	FRotator ControlRotation = PlayerController->GetControlRotation();
 	float LerpSpeed = PlayerCameraManager->GetCameraBehaviorCurveValue(TEXT("RotationLagSpeed"));
-	FRotator TargetCameraRotation = UKismetMathLibrary::RInterpTo(CameraRotation, ControlRotation, DeltaTime, LerpSpeed);
+	FRotator TargetCameraRotation =
+		UKismetMathLibrary::RInterpTo(CameraRotation, ControlRotation, DeltaTime, LerpSpeed);
 
 	// 计算SmoothedPivotTarget
 	FVector PivotLagSpeed;
